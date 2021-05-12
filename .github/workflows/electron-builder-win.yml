@@ -16,10 +16,10 @@ jobs:
     - name: Checkout reposistory
       uses: actions/checkout@v2
     - name: Installing Node
-      uses: actions/setup-node@v1
+      uses: actions/setup-node@v2
       with:
-        node-version: 10
-    - name: Build for Windows
+        node-version: 14
+    - name: Prepare for Windows Build
       shell: powershell #The default shell for Windows
       run: |
         git config --global core.autocrlf input
@@ -30,12 +30,14 @@ jobs:
         cd drawio/src/main/webapp
         yarn install
         cd ../..
-        #Disable auto-update and build 32bit first such that latest.yml is for 64bit next
-        yarn run sync disableUpdate
-        yarn run release-win32
-        #Enable auto-update again
+    - name: Build for Windows (x64)
+      shell: powershell #The default shell for Windows
+      run: |    
         yarn run sync
         yarn run release-win
+    - name: Build for Windows (APPX)
+      shell: powershell #The default shell for Windows
+      run: |
         #Disable auto-update for appx also
         yarn run sync disableUpdate
         yarn run release-appx
